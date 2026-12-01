@@ -1,135 +1,98 @@
-# Deploying the portfolio next to Shortlist
+# Deploying the portfolio on its own EC2 server
 
-The portfolio runs on the **same EC2 server as Shortlist** (`t4g.small`, Mumbai). It's a
-static site, so in production it's just one tiny Caddy container (a few MB of RAM) serving
-HTML/CSS/JS. There's no Node process and no database.
+The portfolio is a static site, so production is one small container: **Caddy** serving the
+built HTML/CSS/JS and handling HTTPS (free Let's Encrypt certificates, renewed
+automatically). It runs on its own EC2 instance, separate from Shortlist.
 
 ```
-visitor ──HTTPS──► Shortlist's Caddy (owns ports 80/443, gets the certificates)
-                    ├─ numan-shortlist.duckdns.org ──► Shortlist (unchanged)
-                    └─ numan-razzaq.duckdns.org   ──► portfolio container (:80, "web" network)
+visitor ──HTTPS──► numan-portfolio.duckdns.org ──► Elastic IP ──► EC2 (security group: 22, 80, 443)
+                                                                   └─ Docker: portfolio container (Caddy + site)
 ```
 
-Only one program can listen on ports 80/443, and Shortlist's Caddy already does. So the
-portfolio doesn't publish any ports. Shortlist's Caddy gets one more site block that
-forwards the portfolio's hostname to the portfolio container over a shared Docker network
-called `web`.
+## 1. Launch the server (AWS console)
 
-## 1. Get the free hostname (DuckDNS)
+Region **Asia Pacific (Mumbai) `ap-south-1`** (top-right). **EC2 → Instances → Launch instances**:
 
-Same as for Shortlist: sign in at <https://www.duckdns.org>, add the subdomain
-**`numan-razzaq`**, and set its IP to the server's Elastic IP (the same IP as
-`numan-shortlist`). Result: `numan-razzaq.duckdns.org`.
+| Field | Value |
+|---|---|
+| Name | `portfolio` |
+| AMI | **Ubuntu Server 24.04 LTS**, architecture **64-bit (Arm)** |
+| Instance type | **t4g.micro** (2 vCPU, 1 GB) |
+| Key pair | `laptop` (the key Shortlist already uses) |
+| Network settings → Edit | **Create security group** `portfolio-web` with the rules below |
+| Storage | **20 GiB gp3** |
 
-> Want a nicer name? See "Custom domain" at the bottom. Only DNS and one `.env` line change.
+| Type | Port | Source |
+|---|---|---|
+| SSH | 22 | **My IP** |
+| HTTP | 80 | Anywhere (0.0.0.0/0) |
+| HTTPS | 443 | Anywhere (0.0.0.0/0) |
+| Custom UDP | 443 | Anywhere (0.0.0.0/0), for HTTP/3 (optional) |
 
-## 2. One-time server setup
+**Fixed address:** **EC2 → Elastic IPs → Allocate Elastic IP address → Allocate**, then
+**Actions → Associate Elastic IP address** → instance `portfolio`. That address is
+**YOUR_SERVER_IP**. (An Elastic IP left unattached is billed, so release it if you delete
+the server.)
 
-SSH in (`ssh ubuntu@YOUR_SERVER_IP`), then:
+## 2. Point the domain at it
+
+On <https://www.duckdns.org>, set `numan-portfolio`'s IP to **YOUR_SERVER_IP** → **update ip**.
+Check from your laptop: `nslookup numan-portfolio.duckdns.org` must print that IP.
+
+## 3. Prepare the server
 
 ```bash
-# The shared network both Caddy and the portfolio join.
-docker network create web
+ssh ubuntu@YOUR_SERVER_IP
 
-# Get the portfolio code.
+sudo apt update && sudo apt upgrade -y
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker "$USER"
+
+# 2 GB of swap: building the site needs more memory than 1 GB.
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+
+exit   # log out and back in so the docker group applies
+```
+
+## 4. Deploy
+
+```bash
+ssh ubuntu@YOUR_SERVER_IP
+
 git clone https://github.com/NumanBytes/Portfolio.git ~/portfolio
 cd ~/portfolio/deploy
-cp .env.example .env          # PORTFOLIO_ADDRESS=numan-razzaq.duckdns.org
+cp .env.example .env            # PORTFOLIO_ADDRESS=numan-portfolio.duckdns.org
+docker compose --env-file .env up -d --build
 ```
 
-The resume the "Resume" button downloads is in the repo at
-`public/Numan_Razzaq_Resume.pdf`; to change it, replace that file, push, and redeploy.
-
-## 3. Teach Shortlist's Caddy about the portfolio
-
-Make these two small edits in the **Shortlist** repo, commit them, and pull them on the
-server. They're harmless to Shortlist itself.
-
-**`deploy/Caddyfile`**: add this block at the end of the file:
-
-```caddy
-# The portfolio (github.com/NumanBytes/Portfolio): its own container on the "web" network.
-{$PORTFOLIO_ADDRESS} {
-	encode zstd gzip
-	reverse_proxy portfolio:80
-}
-```
-
-**`deploy/docker-compose.yml`**: give the `caddy` service the hostname and the shared
-network, and declare the network at the bottom:
-
-```yaml
-  caddy:
-    # ...everything that's already there...
-    environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
-      PORTFOLIO_ADDRESS: ${PORTFOLIO_ADDRESS:?set PORTFOLIO_ADDRESS in .env}
-    networks: [default, web]
-
-networks:
-  web:
-    external: true
-```
-
-Add the hostname to Shortlist's `deploy/.env` too:
+The first build takes a few minutes. Caddy then fetches the certificate within a minute.
+Check:
 
 ```bash
-echo 'PORTFOLIO_ADDRESS=numan-razzaq.duckdns.org' >> ~/shortlist/deploy/.env
-```
-
-## 4. Start it
-
-Start the portfolio first, so Caddy finds it:
-
-```bash
-cd ~/portfolio/deploy && docker compose --env-file .env up -d --build
-cd ~/shortlist/deploy  && docker compose --env-file .env up -d --build caddy
-```
-
-The first build takes a few minutes on the `t4g.small` (Next.js compiles the site). The
-2 GB of swap from the Shortlist setup covers the memory. Caddy gets the HTTPS
-certificate for the new hostname on its own within a minute. Then open
-**https://numan-razzaq.duckdns.org**.
-
-Check that it's all running:
-
-```bash
-docker ps --format '{{.Names}}\t{{.Status}}'      # portfolio-portfolio-1 should be "Up"
-curl -sI https://numan-razzaq.duckdns.org | head -1  # HTTP/2 200
+docker ps --format '{{.Names}}\t{{.Status}}'          # portfolio-portfolio-1  Up …
+curl -sI https://numan-portfolio.duckdns.org | head -1  # HTTP/2 200
 ```
 
 ## Updating the site
 
-Edit `lib/data.ts` (all of the content lives there), push to `master`, then on the server:
+Push to `master`, then on the server:
 
 ```bash
 ~/portfolio/deploy/deploy.sh
 ```
 
-That script pulls, rebuilds and restarts the container. Shortlist keeps running
-throughout.
-
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| `network web declared as external, but could not be found` | `docker network create web` (step 2) |
-| Browser shows Shortlist's 502 / "connection refused" for the portfolio | Portfolio container isn't up: `cd ~/portfolio/deploy && docker compose ps` / `logs` |
-| Certificate error for the new hostname | DuckDNS IP is wrong, or ports 80/443 are closed in the security group. `docker logs shortlist-caddy-1` shows why Let's Encrypt refused |
-| Build killed / "JavaScript heap out of memory" | Swap is off: `swapon --show`; see Shortlist's deploy guide §3b |
+| `ssh` hangs | Your home IP changed: edit the security group's SSH rule → **My IP** |
+| `permission denied` running `docker` | Log out and back in after step 3 |
+| Certificate error / site unreachable | DuckDNS points elsewhere (`nslookup`), or ports 80/443 aren't open in the security group. `docker compose logs` in `~/portfolio/deploy` shows why Let's Encrypt refused |
+| Build killed / out of memory | Swap is off: `swapon --show`; redo the swap lines in step 3 |
 
-## Custom domain (optional)
+## Custom domain later
 
-There's no free `.dev` domain: the `.dev` registry charges everyone, and it's about
-**$12–15/year** (cheapest at Cloudflare Registrar or Porkbun, e.g. `numanrazzaq.dev`).
-`.dev` also requires HTTPS, which Caddy already handles. Free alternatives:
-
-- **`numan-razzaq.duckdns.org`**: what this guide uses. Free and already working for
-  Shortlist.
-- **`numan.is-a.dev`**: free developer subdomains, requested with a pull request to
-  <https://github.com/is-a-dev/register> containing a JSON file with your server IP
-  (an `A` record).
-
-To switch to any domain: point its `A` record at the server IP, change `PORTFOLIO_ADDRESS`
-in **both** `~/portfolio/deploy/.env` and `~/shortlist/deploy/.env`, then rerun step 4.
-The portfolio rebuilds so its canonical URL and share image use the new name.
+Point the domain's `A` record at YOUR_SERVER_IP, change `PORTFOLIO_ADDRESS` in
+`~/portfolio/deploy/.env`, and run `deploy.sh`. The site rebuilds so its canonical URL and
+share image use the new name.

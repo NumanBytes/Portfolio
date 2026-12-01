@@ -1,4 +1,4 @@
-# numan-razzaq.duckdns.org
+# numan-portfolio.duckdns.org
 
 Personal portfolio of **Numan Razzaq**, Software Engineer (React, TypeScript, Next.js, NestJS).
 
@@ -47,5 +47,5 @@ npm run lint && npm run typecheck && npm run build   # static site in out/
 
 ## Deploy
 
-See [`deploy/README.md`](deploy/README.md): one Docker container on the existing EC2
-server, served through Shortlist's Caddy on a free DuckDNS hostname.
+See [`deploy/README.md`](deploy/README.md): one Docker container on its own EC2
+server, with automatic HTTPS on a free DuckDNS hostname.

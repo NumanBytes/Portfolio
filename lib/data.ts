@@ -6,7 +6,7 @@ export const site = {
   role: "Full-Stack Engineer",
   // Used for canonical URLs, Open Graph and the sitemap. Override at build time with
   // NEXT_PUBLIC_SITE_URL when the domain changes.
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://numan-razzaq.duckdns.org",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://numan-portfolio.duckdns.org",
   description:
     "Numan Razzaq is a full-stack engineer in Lahore who builds SaaS products, web and mobile " +
     "apps and AI features with React, Next.js, Node.js, NestJS and PostgreSQL.",
