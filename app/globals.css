@@ -8,7 +8,7 @@
   --bg-elevated: oklch(0.19 0.007 260);
   --fg: oklch(0.96 0.004 260);
   --muted: oklch(0.7 0.01 260);
-  --subtle: oklch(0.55 0.012 260);
+  --subtle: oklch(0.62 0.012 260);
   --line: oklch(1 0 0 / 0.08);
   --line-strong: oklch(1 0 0 / 0.16);
   --accent: oklch(0.85 0.15 165);
@@ -24,10 +24,10 @@
   --bg-elevated: oklch(1 0 0);
   --fg: oklch(0.2 0.015 230);
   --muted: oklch(0.45 0.015 230);
-  --subtle: oklch(0.56 0.015 230);
+  --subtle: oklch(0.52 0.015 230);
   --line: oklch(0.3 0.03 200 / 0.1);
   --line-strong: oklch(0.3 0.03 200 / 0.2);
-  --accent: oklch(0.55 0.13 170);
+  --accent: oklch(0.5 0.12 170);
   --accent-fg: oklch(0.99 0 0);
   --accent-soft: oklch(0.55 0.13 170 / 0.1);
   --glow: oklch(0.8 0.12 170 / 0.45);

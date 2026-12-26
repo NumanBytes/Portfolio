@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { caseStudies } from "@/lib/data";
+import { caseStudies, site } from "@/lib/data";
 import { bookingUrl } from "@/lib/links";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { GitHubIcon } from "@/components/ui/icons";
@@ -30,6 +30,21 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     title: `${study.name} case study`,
     description: study.tagline,
     alternates: { canonical: `/work/${study.slug}/` },
+    // Without this, a shared case-study link would preview as the home page.
+    openGraph: {
+      type: "article",
+      url: `/work/${study.slug}/`,
+      title: `${study.name} case study — ${site.name}`,
+      description: study.tagline,
+      siteName: site.name,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${site.name} — ${site.role}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${study.name} case study — ${site.name}`,
+      description: study.tagline,
+      images: ["/opengraph-image"],
+    },
   };
 }
 

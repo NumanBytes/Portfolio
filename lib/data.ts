@@ -40,14 +40,14 @@ export const heroLines = [
 ];
 
 export const stats = [
-  { value: "3+", label: "years in production" },
+  { value: "65%", label: "smaller app bundle" },
   { value: "10+", label: "web & mobile apps shipped" },
   { value: "300K", label: "end users" },
 ];
 
 export const about = [
   "I build products end to end, from the database to the interface, and keep them running in production.",
-  "Day to day that's payments software for banks. On my own time, AI products like Shortlist.",
+  "Day to day that's payments software for banks. I also built Shortlist, a full-stack AI platform that runs on AWS.",
 ];
 
 type Experience = {
@@ -65,10 +65,10 @@ export const experience: Experience[] = [
     period: "2024 — Present",
     highlights: [
       "Features end to end across three production portals and an embeddable card SDK.",
-      "GraphQL in the core Ruby service; React and Angular on the front.",
-      "Framework upgrades, performance and code quality.",
+      "GraphQL in the core Ruby service, PostgreSQL migrations and queries; React and Angular on the front.",
+      "Led the React 18 migration of 5 web and mobile apps, cutting production bundle size by up to 65%.",
     ],
-    stack: ["React", "TypeScript", "Angular", "GraphQL", "Ruby"],
+    stack: ["React", "TypeScript", "Angular", "GraphQL", "Ruby", "PostgreSQL"],
   },
   {
     company: "Freelance",
@@ -87,7 +87,7 @@ export type Project = {
   points: string[];
   stack: string[];
   links: { label: string; href: string }[];
-  status?: "Live" | "In development";
+  status?: "Live";
   pipeline?: string[];
   // Slug of a case-study page under /work/, if the project has one.
   caseStudy?: string;
@@ -97,13 +97,13 @@ export const featuredProjects: Project[] = [
   {
     slug: "shortlist",
     name: "Shortlist",
-    kicker: "AI job application platform",
+    kicker: "Full-stack AI platform",
     description:
-      "Finds jobs worth your time, tailors a truthful resume for each, and notifies you — you make the final click.",
+      "Reads 1,000+ records a night from 48 sources, turns them into structured data with Claude, and checks every AI-written claim against evidence before anyone sees it.",
     points: [
-      "Multi-source discovery pipeline: ATS job boards, job APIs and email alerts, run nightly by a BullMQ worker.",
-      "Rule-based pre-filter screens every job before any LLM call, keeping Claude API costs low.",
-      "NestJS API with JWT access/refresh tokens and Vitest tests; React + Vite PWA front end.",
+      "Three processes: a React PWA, a NestJS API and a BullMQ worker, so slow AI calls never block a user.",
+      "The model reads, the code decides: every Claude call is budget-guarded and logged, at about $0.006 an item.",
+      "JWT auth with rotating refresh tokens and reuse detection, plus 770+ automated tests in CI.",
       "Dockerized with Postgres, Redis and Caddy (automatic HTTPS) on AWS EC2, with nightly off-site backups.",
     ],
     stack: ["NestJS", "React", "Vite", "PostgreSQL", "Prisma", "Redis", "Claude API", "Docker", "AWS EC2"],
@@ -112,7 +112,7 @@ export const featuredProjects: Project[] = [
       { label: "Source", href: "https://github.com/NumanBytes/shortlist" },
     ],
     status: "Live",
-    pipeline: ["Job sources", "Rule pre-filter", "Claude scoring", "Tailored resume", "Notify"],
+    pipeline: ["48 sources", "Rule pre-filter", "Claude extraction", "Scoring in code", "Notify"],
     caseStudy: "shortlist",
   },
   {
@@ -128,7 +128,6 @@ export const featuredProjects: Project[] = [
     ],
     stack: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Claude API"],
     links: [{ label: "Source", href: "https://github.com/NumanBytes/manzil" }],
-    status: "In development",
   },
 ];
 
@@ -138,7 +137,7 @@ type ClientProject = {
   description: string;
   points: string[];
   stack: string[];
-  // The live portal. Visitors only see its login page; client data stays private.
+  // Optional public link. Leave it out for sandbox, test or client-only addresses.
   url?: string;
 };
 
@@ -155,7 +154,6 @@ export const clientWork = {
         "Individual and business account management.",
       ],
       stack: ["React", "TypeScript", "GraphQL", "Apollo Client"],
-      url: "https://digitalbranch-sbx.cloudcardapp.com/login",
     },
     {
       name: "Partner Portal",
@@ -166,7 +164,6 @@ export const clientWork = {
         "Account and fund management screens.",
       ],
       stack: ["React", "TypeScript", "GraphQL", "Ruby"],
-      url: "https://partner-portal.cloudcardapp.com/",
     },
     {
       name: "Consumer Portal",
@@ -178,7 +175,6 @@ export const clientWork = {
         "A new card design for the digital card widget.",
       ],
       stack: ["React", "TypeScript", "Material UI"],
-      url: "https://yesbank-sbx.cloudcardapp.com/login",
     },
   ] satisfies ClientProject[] as ClientProject[],
 };
@@ -279,18 +275,18 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "shortlist",
     name: "Shortlist",
-    tagline: "An AI job-search platform that finds roles worth applying to, and writes a truthful resume for each.",
-    role: "Solo: product, design, backend, frontend and deployment",
+    tagline: "A full-stack AI platform with a queue-based pipeline, a hard budget on every model call, and output that has to prove its claims.",
+    role: "Product, design, backend, frontend and deployment",
     stack: ["NestJS", "React", "Vite", "PostgreSQL", "Prisma", "Redis", "BullMQ", "Claude API", "Docker", "AWS EC2"],
     links: [
       { label: "Live app", href: "https://numan-shortlist.duckdns.org" },
       { label: "Source", href: "https://github.com/NumanBytes/shortlist" },
     ],
     metrics: [
-      { value: "48", label: "job sources watched" },
-      { value: "1,000+", label: "postings checked every night" },
-      { value: "$0.006", label: "AI cost to score a job" },
-      { value: "490+", label: "automated tests in CI" },
+      { value: "48", label: "sources watched" },
+      { value: "1,000+", label: "records checked every night" },
+      { value: "$0.006", label: "AI cost per item" },
+      { value: "770+", label: "automated tests in CI" },
     ],
     sections: [
       {
@@ -335,7 +331,7 @@ export const caseStudies: CaseStudy[] = [
           "Hand-built JWT auth with rotating refresh tokens and reuse detection",
           "Redis-backed rate limits on login and other sensitive routes",
           "Encrypted Web Push notifications, and billing webhooks verified by signature and processed exactly once",
-          "490+ automated tests run on every change in GitHub Actions",
+          "770+ automated tests run on every change in GitHub Actions",
         ],
       },
       {

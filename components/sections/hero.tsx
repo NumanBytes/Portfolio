@@ -32,7 +32,7 @@ export function Hero() {
 
         <p className="enter mt-7 max-w-2xl text-lg leading-relaxed text-pretty text-muted [--i:2] sm:text-xl">
           Full-stack engineer building SaaS products and the systems behind them. Payments software used by
-          300,000 people; AI products I run in production.
+          300,000 people, and Shortlist, an AI platform I built and run in production.
         </p>
 
         <div className="enter mt-10 flex flex-wrap items-center gap-3 [--i:3]">
