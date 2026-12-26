@@ -35,7 +35,6 @@ export function Accordion({ items }: { items: { q: string; a: string }[] }) {
             {/* Animating grid rows from 0fr to 1fr slides the answer open at its natural height. */}
             <div
               id={`${id}-${i}`}
-              role="region"
               className={cn(
                 "grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none",
                 isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",

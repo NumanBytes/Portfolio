@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Lock } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { clientWork, featuredProjects, site, type Project } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { GitHubIcon } from "@/components/ui/icons";
@@ -13,8 +13,8 @@ export function Work() {
       <SectionHeading
         index="01"
         label="Selected work"
-        title="Built and shipped."
-        intro="Products I run in production, and the platforms I build for clients."
+        title="What I've built."
+        intro="My own products, and the banking platforms I build at CloudCard."
       />
 
       <div className="space-y-6">
@@ -25,7 +25,7 @@ export function Work() {
 
       <div className="mt-16">
         <div className="reveal mb-8 max-w-2xl">
-          <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">Client work at CloudCard</h3>
+          <h3 className="text-2xl font-semibold tracking-tight sm:text-3xl">Work at CloudCard</h3>
           <p className="mt-3 text-muted">{clientWork.intro}</p>
         </div>
         <ul className="grid gap-4 lg:grid-cols-3">
@@ -39,11 +39,8 @@ export function Work() {
               {p.url && (
                 <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <ExternalLink href={p.url} data-umami-event={`portal:${p.name}`} className={button()}>
-                    Live portal <ArrowOut />
+                    Visit <ArrowOut />
                   </ExternalLink>
-                  <span className="inline-flex items-center gap-1.5 text-xs text-subtle">
-                    <Lock className="size-3" /> Login only — client data stays private
-                  </span>
                 </div>
               )}
             </li>

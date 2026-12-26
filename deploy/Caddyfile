@@ -1,8 +1,7 @@
 # Serves the static export in /srv.
-#  - Behind Shortlist's Caddy (the normal case): SITE_ADDRESS is unset, so this listens on
-#    plain :80 inside the Docker network and the edge Caddy handles HTTPS.
-#  - On a server of its own: set SITE_ADDRESS=your.domain and publish 80/443; Caddy then
-#    gets and renews the Let's Encrypt certificate itself.
+#  - On the server, docker-compose.yml sets SITE_ADDRESS to the domain, so Caddy gets and
+#    renews its Let's Encrypt certificate and redirects HTTP to HTTPS.
+#  - With SITE_ADDRESS unset (e.g. a local `docker run`), it serves plain HTTP on :80.
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 	root * /srv

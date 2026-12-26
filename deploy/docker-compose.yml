@@ -1,7 +1,7 @@
-# The portfolio on the same EC2 server as Shortlist (deploy/README.md).
+# The portfolio on its own EC2 server (deploy/README.md).
 #   docker compose --env-file .env up -d --build
-# No published ports: Shortlist's Caddy owns 80/443 and forwards the portfolio's hostname
-# to this container over the shared "web" network.
+# One container: Caddy serving the static site, getting and renewing the HTTPS
+# certificate for PORTFOLIO_ADDRESS by itself.
 name: portfolio
 
 services:
@@ -13,10 +13,15 @@ services:
         NEXT_PUBLIC_SITE_URL: https://${PORTFOLIO_ADDRESS:?set PORTFOLIO_ADDRESS in .env}
     image: portfolio-web
     restart: unless-stopped
-    networks: [web]
-    # Static files only: a few MB of RAM, capped so it can never crowd out Shortlist.
-    mem_limit: 64m
+    environment:
+      SITE_ADDRESS: ${PORTFOLIO_ADDRESS}
+    ports:
+      - "80:80" # Let's Encrypt checks this; everything else is redirected to HTTPS
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    # Certificates live here: losing them means asking Let's Encrypt again (rate-limited).
+    volumes: [caddy-data:/data, caddy-config:/config]
 
-networks:
-  web:
-    external: true
+volumes:
+  caddy-data:
+  caddy-config:

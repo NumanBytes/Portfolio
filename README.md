@@ -1,11 +1,11 @@
-# numan-razzaq.duckdns.org
+# Numan Razzaq: portfolio
 
 Personal portfolio of **Numan Razzaq**, Software Engineer (React, TypeScript, Next.js, NestJS).
 
 - **Next.js 16** (App Router, static export) + **React 19** + **Tailwind CSS 4**
 - Dark/light theme, scroll-driven reveals in pure CSS, reduced-motion aware
 - SEO: metadata, Open Graph image generated at build, JSON-LD `Person`, sitemap, robots
-- Self-hosted on AWS EC2 behind Caddy (automatic HTTPS), next to Shortlist
+- Plain static files, so it runs on Cloudflare Pages or on any server behind Caddy
 
 ## Editing content
 
@@ -47,5 +47,7 @@ npm run lint && npm run typecheck && npm run build   # static site in out/
 
 ## Deploy
 
-See [`deploy/README.md`](deploy/README.md): one Docker container on the existing EC2
-server, served through Shortlist's Caddy on a free DuckDNS hostname.
+Pick one:
+
+- **Cloudflare Pages** (free, deploys on every push): [`deploy/cloudflare-pages.md`](deploy/cloudflare-pages.md)
+- **Its own EC2 server** (Docker + Caddy): [`deploy/README.md`](deploy/README.md)
